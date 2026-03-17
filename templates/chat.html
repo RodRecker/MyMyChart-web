@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+<!--
+  Copyright (c) 2026 Recklight Holdings, LLC. All rights reserved.
+-->
+{% block title %}Chat — MyMyChart{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+
+  <!-- Shortcut sidebar -->
+  <aside class="shortcut-sidebar">
+    <h2 class="sidebar-title">Quick Actions</h2>
+    {% for key, sc in shortcuts.items() %}
+    <button class="shortcut-btn" onclick="sendShortcut({{ key | tojson }})">
+      {{ sc.label }}
+    </button>
+    {% endfor %}
+    <a href="/shortcuts" class="shortcut-manage-link">Manage shortcuts →</a>
+  </aside>
+
+  <!-- Chat panel -->
+  <section class="chat-panel">
+    <div class="chat-messages" id="messages">
+      <div class="message assistant-msg">
+        <div class="msg-bubble">
+          👋 Hi! I have access to your health records. Ask me anything, or use a
+          quick action on the left to get started.
+        </div>
+      </div>
+    </div>
+
+    <form class="chat-input-row" id="chat-form" onsubmit="sendMessage(event)">
+      <textarea
+        id="user-input"
+        class="chat-input"
+        placeholder="Ask about your medications, labs, conditions…"
+        rows="2"
+        onkeydown="handleKey(event)"
+      ></textarea>
+      <button type="submit" class="btn btn-primary btn-send" id="send-btn">Send</button>
+    </form>
+  </section>
+
+</div>
+
+<script src="/static/js/app.js"></script>
+<script>
+  function sendShortcut(key) {
+    document.getElementById("user-input").value = key;
+    sendMessage(null);
+  }
+</script>
+{% endblock %}

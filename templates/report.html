@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+<!--
+  Copyright (c) 2026 Recklight Holdings, LLC. All rights reserved.
+-->
+{% block title %}Health Report — MyMyChart{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <div class="report-header">
+    <h1 class="page-title">Health Summary Report</h1>
+    <div class="report-actions">
+      <button class="btn btn-primary" id="gen-btn" onclick="generateReport()">Generate Report</button>
+      <button class="btn btn-secondary" id="print-btn" onclick="window.print()" style="display:none">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div id="report-status" class="report-status" style="display:none">
+    <span class="spinner"></span> Fetching your health records and generating summary…
+  </div>
+
+  <div id="report-body" class="report-body"></div>
+</div>
+
+<script src="/static/js/app.js"></script>
+<script>
+async function generateReport() {
+  const genBtn    = document.getElementById("gen-btn");
+  const printBtn  = document.getElementById("print-btn");
+  const status    = document.getElementById("report-status");
+  const body      = document.getElementById("report-body");
+
+  genBtn.disabled = true;
+  genBtn.textContent = "Generating…";
+  status.style.display = "flex";
+  body.innerHTML = "";
+
+  const es = new EventSource("/report/generate");
+  let md = "";
+
+  es.onmessage = (e) => {
+    const data = JSON.parse(e.data);
+    if (data.type === "text") {
+      md += data.text;
+      body.innerHTML = marked.parse(md);
+    } else if (data.type === "done") {
+      es.close();
+      status.style.display = "none";
+      genBtn.disabled = false;
+      genBtn.textContent = "Regenerate";
+      printBtn.style.display = "inline-block";
+    }
+  };
+
+  es.onerror = () => {
+    es.close();
+    status.style.display = "none";
+    genBtn.disabled = false;
+    genBtn.textContent = "Generate Report";
+    body.innerHTML += '<p class="error">Error generating report. Please try again.</p>';
+  };
+}
+</script>
+<!-- marked.js for Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}

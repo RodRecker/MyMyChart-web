@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+<!--
+  Copyright (c) 2026 Recklight Holdings, LLC. All rights reserved.
+-->
+{% block title %}Shortcuts — MyMyChart{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <h1 class="page-title">Shortcuts</h1>
+  <p class="page-sub">Shortcuts let you trigger common queries with one click from the chat screen.</p>
+
+  <!-- Built-in shortcuts -->
+  <h2 class="section-title">Built-in</h2>
+  <table class="shortcuts-table">
+    <thead><tr><th>Keyword</th><th>Label</th><th>Prompt preview</th></tr></thead>
+    <tbody>
+    {% for key, sc in builtin.items() %}
+    <tr>
+      <td><code>{{ key }}</code></td>
+      <td>{{ sc.label }}</td>
+      <td class="prompt-preview">{{ sc.prompt[:100] }}…</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Custom shortcuts -->
+  <h2 class="section-title">My Custom Shortcuts</h2>
+  {% if custom_shortcuts %}
+  <table class="shortcuts-table">
+    <thead><tr><th>Keyword</th><th>Label</th><th>Prompt preview</th><th></th></tr></thead>
+    <tbody>
+    {% for key, sc in custom_shortcuts.items() %}
+    <tr>
+      <td><code>{{ key }}</code></td>
+      <td>{{ sc.label }}</td>
+      <td class="prompt-preview">{{ sc.prompt[:100] }}…</td>
+      <td>
+        <button class="btn btn-danger btn-sm"
+          onclick="deleteShortcut('{{ key }}', this)">Delete</button>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-note">No custom shortcuts yet.</p>
+  {% endif %}
+
+  <!-- Add new shortcut -->
+  <h2 class="section-title">Add a Shortcut</h2>
+  <form class="shortcut-form" method="post" action="/shortcuts">
+    <div class="form-row">
+      <label>Keyword <span class="hint">(type this in chat to trigger)</span>
+        <input name="key" type="text" required placeholder="e.g. my bp" class="form-input" />
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Button label
+        <input name="label" type="text" required placeholder="e.g. 💉 Blood Pressure Trend" class="form-input" />
+      </label>
+    </div>
+    <div class="form-row">
+      <label>Full prompt sent to AI
+        <textarea name="prompt" required rows="3" class="form-input"
+          placeholder="e.g. Show my blood pressure readings for the last 6 months and identify any trends."></textarea>
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Shortcut</button>
+  </form>
+</div>
+
+<script>
+async function deleteShortcut(key, btn) {
+  if (!confirm(`Delete shortcut "${key}"?`)) return;
+  const r = await fetch(`/shortcuts/${encodeURIComponent(key)}`, {method: "DELETE"});
+  if (r.ok) btn.closest("tr").remove();
+}
+</script>
+{% endblock %}
